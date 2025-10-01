@@ -10,6 +10,7 @@ defmodule Fizzbuzz.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      preferred_cli_env: preferred_cli_env(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader]
     ]
@@ -65,8 +66,13 @@ defmodule Fizzbuzz.MixProject do
       {:gettext, "~> 0.26"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false}
     ]
+  end
+
+  defp preferred_cli_env do
+    ["test.watch": :test]
   end
 
   # Aliases are shortcuts or tasks specific to the current project.
