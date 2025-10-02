@@ -21,9 +21,11 @@ defmodule FizzbuzzWeb.Router do
   end
 
   # Other scopes may use custom stacks.
-  # scope "/api", FizzbuzzWeb do
-  #   pipe_through :api
-  # end
+  scope "/api", FizzbuzzWeb do
+    pipe_through :api
+
+    get "/fizzbuzz", FizzbuzzController, :index
+  end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:fizzbuzz, :dev_routes) do
