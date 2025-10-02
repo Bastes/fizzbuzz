@@ -4,8 +4,13 @@ defmodule FizzbuzzWeb.FizzbuzzControllerTest do
 
   import Fizzbuzz.Fizzbuzz
 
+  alias Fizzbuzz.Repo
+  alias Fizzbuzz.RequestCounter
+
   describe "GET /api/fizzbuzz" do
-    property "given proper parameters, it should do a fizzbuzz", %{conn: conn} do
+    property "given proper parameters, it should do a fizzbuzz, " <>
+               "and increment the request counter",
+             %{conn: conn} do
       check all(
               fizz_divider <- integer(2..10),
               buzz_divider <- integer(2..10),
@@ -15,14 +20,26 @@ defmodule FizzbuzzWeb.FizzbuzzControllerTest do
               fizz_label != buzz_label,
               limit <- integer((fizz_divider * buzz_divider)..100)
             ) do
-        conn =
-          conn
-          |> get(
-            ~p"/api/fizzbuzz?int1=#{fizz_divider}&int2=#{buzz_divider}&str1=#{fizz_label}&str2=#{buzz_label}&limit=#{limit}"
-          )
+        Repo.transaction(fn ->
+          conn =
+            conn
+            |> get(
+              ~p"/api/fizzbuzz?int1=#{fizz_divider}&int2=#{buzz_divider}&str1=#{fizz_label}&str2=#{buzz_label}&limit=#{limit}"
+            )
 
-        assert json_response(conn, 200) ==
-                 fizzbuzz({fizz_divider, fizz_label}, {buzz_divider, buzz_label}, limit)
+          assert json_response(conn, 200) ==
+                   fizzbuzz({fizz_divider, fizz_label}, {buzz_divider, buzz_label}, limit)
+
+          params = %{
+            "int1" => "#{fizz_divider}",
+            "int2" => "#{buzz_divider}",
+            "str1" => fizz_label,
+            "str2" => buzz_label,
+            "limit" => "#{limit}"
+          }
+
+          assert RequestCounter.count_for(params) == 1
+        end)
       end
     end
 

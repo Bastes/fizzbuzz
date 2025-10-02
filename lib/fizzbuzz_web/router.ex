@@ -25,6 +25,7 @@ defmodule FizzbuzzWeb.Router do
     pipe_through :api
 
     get "/fizzbuzz", FizzbuzzController, :index
+    get "/most_used", StatisticsController, :most_used
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
