@@ -1,0 +1,21 @@
+version: "2"
+services:
+  app:
+    build:
+      context: .
+      dockerfile: prod.Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - SECRET_KEY_BASE=AMVNpWhVfjOVLAq3WDClAHvO4VHhMLvmrpsQLMpEZl1KHnVrYUqBRFMrCXfADOgY
+      - DATABASE_URL=ecto://postgres:postgres@db/fizzbuzz_prod
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
